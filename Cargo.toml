@@ -27,7 +27,7 @@ argon2 = "0.5"
 # OS RNG for password salts and bearer tokens (matches argon2's rand_core).
 rand_core = { version = "0.6", features = ["getrandom"] }
 tower = "0.5"
-tower-http = { version = "0.6", features = ["trace", "cors", "fs", "limit"] }
+tower-http = { version = "0.7", features = ["trace", "cors", "fs", "limit"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 thiserror = "2"
