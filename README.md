@@ -137,4 +137,4 @@ cargo build
 
 ## License
 
-Apache-2.0.
+[MIT](LICENSE)
