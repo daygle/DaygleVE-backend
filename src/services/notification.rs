@@ -16,7 +16,7 @@ use daygleve_schema::notification::{
     CreateNotificationChannelRequest, EmailSettings, NotificationChannel, NotificationChannelKind,
     NotificationEvent, UpdateNotificationChannelRequest, WebhookSettings,
 };
-use hmac::{Hmac, Mac};
+use hmac::{Hmac, KeyInit, Mac};
 use lettre::message::header::ContentType;
 use lettre::transport::smtp::authentication::Credentials;
 use lettre::transport::smtp::AsyncSmtpTransport;
