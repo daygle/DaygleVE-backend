@@ -52,7 +52,7 @@ hmac = "0.12"
 # `ring` and an aws-lc-rs FIPS build; we disable them and select just the
 # hyper-rustls transport on aws-lc-rs to match the process crypto provider
 # installed in main.rs and keep the build free of the FIPS toolchain.
-instant-acme = { version = "0.7", default-features = false, features = ["hyper-rustls", "aws-lc-rs"] }
+instant-acme = { version = "0.8", default-features = false, features = ["hyper-rustls", "aws-lc-rs"] }
 # CSR + keypair generation for the ACME order, on the same aws-lc-rs backend.
 rcgen = { version = "0.13", default-features = false, features = ["pem", "aws_lc_rs"] }
 x509-parser = "0.16"
