@@ -11,7 +11,7 @@
 //! base32-encoded (the form authenticator apps expect).
 
 use base32::Alphabet;
-use hmac::{Hmac, Mac};
+use hmac::{Hmac, KeyInit, Mac};
 use rand_core::{OsRng, RngCore};
 use sha1::Sha1;
 

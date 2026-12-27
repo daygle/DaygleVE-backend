@@ -27,7 +27,7 @@ argon2 = "0.5"
 # OS RNG for password salts and bearer tokens (matches argon2's rand_core).
 rand_core = { version = "0.6", features = ["getrandom"] }
 tower = "0.5"
-tower-http = { version = "0.6", features = ["trace", "cors", "fs", "limit"] }
+tower-http = { version = "0.7", features = ["trace", "cors", "fs", "limit"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 thiserror = "2"
@@ -35,10 +35,10 @@ tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter"] }
 uuid = { version = "1", features = ["v4", "v5"] }
 chrono = { version = "0.4", features = ["serde"] }
-sha2 = "0.10"
+sha2 = "0.11"
 # TOTP (RFC 6238) second factor: HMAC-SHA1 over the time counter, with a
 # base32-encoded shared secret per the otpauth:// convention.
-sha1 = "0.10"
+sha1 = "0.11"
 base32 = "0.5"
 # Broker protocol: base64 chunk payloads inside JSON frames.
 base64 = "0.22"
@@ -47,12 +47,12 @@ libc = "0.2"
 croner = "2"
 reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "json", "stream"] }
 lettre = { version = "0.11", default-features = false, features = ["tokio1-rustls-tls", "smtp-transport", "builder", "hostname"] }
-hmac = "0.12"
+hmac = "0.13"
 # ACME (Let's Encrypt) client for automatic TLS. Default features pull in
 # `ring` and an aws-lc-rs FIPS build; we disable them and select just the
 # hyper-rustls transport on aws-lc-rs to match the process crypto provider
 # installed in main.rs and keep the build free of the FIPS toolchain.
-instant-acme = { version = "0.7", default-features = false, features = ["hyper-rustls", "aws-lc-rs"] }
+instant-acme = { version = "0.8", default-features = false, features = ["hyper-rustls", "aws-lc-rs"] }
 # CSR + keypair generation for the ACME order, on the same aws-lc-rs backend.
 rcgen = { version = "0.13", default-features = false, features = ["pem", "aws_lc_rs"] }
 x509-parser = "0.16"

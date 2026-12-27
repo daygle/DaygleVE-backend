@@ -321,49 +321,40 @@ impl AcmeService {
             .map(|d| Identifier::Dns(d.clone()))
             .collect();
         let mut order = account
-            .new_order(&NewOrder {
-                identifiers: &identifiers,
-            })
+            .new_order(&NewOrder::new(&identifiers))
             .await
             .map_err(|e| AppError::hypervisor(format!("acme new order: {e}")))?;
 
-        // Answer every pending authorization's HTTP-01 challenge.
-        let authorizations = order
-            .authorizations()
-            .await
-            .map_err(|e| AppError::hypervisor(format!("acme authorizations: {e}")))?;
-        let mut ready_urls = Vec::new();
+        // Serve and answer every pending authorization's HTTP-01 challenge, then
+        // poll to Ready. Challenge responses are cleared afterwards whatever the
+        // outcome, so `tokens` lives outside the fallible block.
         let mut tokens = Vec::new();
-        for authz in &authorizations {
-            match authz.status {
-                AuthorizationStatus::Valid => continue,
-                AuthorizationStatus::Pending => {}
-                other => {
-                    return Err(AppError::hypervisor(format!(
-                        "acme authorization in unexpected state {other:?}"
-                    )))
-                }
-            }
-            let challenge = authz
-                .challenges
-                .iter()
-                .find(|c| c.r#type == ChallengeType::Http01)
-                .ok_or_else(|| AppError::hypervisor("acme server offered no http-01 challenge"))?;
-            let key_auth = order.key_authorization(challenge);
-            self.challenges
-                .write()
-                .await
-                .insert(challenge.token.clone(), key_auth.as_str().to_string());
-            tokens.push(challenge.token.clone());
-            ready_urls.push(challenge.url.clone());
-        }
-
-        // Tell the CA every challenge is ready, then poll to Ready. Challenge
-        // responses are cleared once the order leaves the authorization phase.
         let finalize = async {
-            for url in &ready_urls {
-                order
-                    .set_challenge_ready(url)
+            let mut authorizations = order.authorizations();
+            while let Some(authz) = authorizations.next().await {
+                let mut authz =
+                    authz.map_err(|e| AppError::hypervisor(format!("acme authorizations: {e}")))?;
+                match authz.status {
+                    AuthorizationStatus::Valid => continue,
+                    AuthorizationStatus::Pending => {}
+                    other => {
+                        return Err(AppError::hypervisor(format!(
+                            "acme authorization in unexpected state {other:?}"
+                        )))
+                    }
+                }
+                let mut challenge = authz.challenge(ChallengeType::Http01).ok_or_else(|| {
+                    AppError::hypervisor("acme server offered no http-01 challenge")
+                })?;
+                let token = challenge.token.clone();
+                let key_auth = challenge.key_authorization().as_str().to_string();
+                self.challenges
+                    .write()
+                    .await
+                    .insert(token.clone(), key_auth);
+                tokens.push(token);
+                challenge
+                    .set_ready()
                     .await
                     .map_err(|e| AppError::hypervisor(format!("acme set ready: {e}")))?;
             }
@@ -378,7 +369,7 @@ impl AcmeService {
                 .serialize_request(&key_pair)
                 .map_err(|e| AppError::internal(format!("acme csr: {e}")))?;
             order
-                .finalize(csr.der())
+                .finalize_csr(csr.der())
                 .await
                 .map_err(|e| AppError::hypervisor(format!("acme finalize: {e}")))?;
             let cert_chain = self.poll_certificate(&mut order).await?;
@@ -407,24 +398,28 @@ impl AcmeService {
         if let Ok(bytes) = tokio::fs::read(&account_path).await {
             if let Ok(stored) = serde_json::from_slice::<StoredAccount>(&bytes) {
                 if stored.directory_url == config.directory_url {
-                    return Account::from_credentials(stored.credentials)
+                    return Account::builder()
+                        .map_err(|e| AppError::internal(format!("acme client: {e}")))?
+                        .from_credentials(stored.credentials)
                         .await
                         .map_err(|e| AppError::hypervisor(format!("acme account restore: {e}")));
                 }
             }
         }
         let contact = format!("mailto:{}", config.contact_email);
-        let (account, credentials) = Account::create(
-            &NewAccount {
-                contact: &[contact.as_str()],
-                terms_of_service_agreed: config.terms_agreed,
-                only_return_existing: false,
-            },
-            &config.directory_url,
-            None,
-        )
-        .await
-        .map_err(|e| AppError::hypervisor(format!("acme account create: {e}")))?;
+        let (account, credentials) = Account::builder()
+            .map_err(|e| AppError::internal(format!("acme client: {e}")))?
+            .create(
+                &NewAccount {
+                    contact: &[contact.as_str()],
+                    terms_of_service_agreed: config.terms_agreed,
+                    only_return_existing: false,
+                },
+                config.directory_url.clone(),
+                None,
+            )
+            .await
+            .map_err(|e| AppError::hypervisor(format!("acme account create: {e}")))?;
         let stored = StoredAccount {
             directory_url: config.directory_url.clone(),
             credentials,
