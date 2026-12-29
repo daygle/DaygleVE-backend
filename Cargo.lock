@@ -510,7 +510,7 @@ dependencies = [
 [[package]]
 name = "daygleve-schema"
 version = "1.0.0"
-source = "git+https://github.com/daygle/DaygleVE-schema?branch=main#a0bbd0d6d9b9541943d88a61135b231271eaa172"
+source = "git+https://github.com/daygle/DaygleVE-schema?branch=main#eaa346724f264f648c76457ad055f9c7e2cfeefe"
 dependencies = [
  "serde",
  "serde_json",
