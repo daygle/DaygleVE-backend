@@ -63,7 +63,7 @@ x509-parser = "0.16"
 # uses std::os::unix unconditionally, and the only consumer (broker/server.rs)
 # is `#![cfg(unix)]`.
 [target.'cfg(unix)'.dependencies]
-pty-process = { version = "0.4", features = ["async"] }
+pty-process = { version = "0.5", features = ["async"] }
 
 [lints.rust]
 unsafe_code = "forbid"
