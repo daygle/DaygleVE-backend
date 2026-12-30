@@ -54,7 +54,7 @@ hmac = "0.13"
 # installed in main.rs and keep the build free of the FIPS toolchain.
 instant-acme = { version = "0.8", default-features = false, features = ["hyper-rustls", "aws-lc-rs"] }
 # CSR + keypair generation for the ACME order, on the same aws-lc-rs backend.
-rcgen = { version = "0.13", default-features = false, features = ["pem", "aws_lc_rs"] }
+rcgen = { version = "0.14", default-features = false, features = ["pem", "aws_lc_rs"] }
 x509-parser = "0.16"
 
 # Allocate a pty in the root broker to give an LXC container console a real

@@ -22,7 +22,7 @@ jobs:
           tar -czf "daygleve-backend-${{ github.ref_name }}-x86_64-unknown-linux-gnu.tar.gz" -C dist daygleve-backend daygleve-broker
           sha256sum "daygleve-backend-${{ github.ref_name }}-x86_64-unknown-linux-gnu.tar.gz" > "daygleve-backend-${{ github.ref_name }}.sha256"
       - name: Publish release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           files: |
             daygleve-backend-*.tar.gz
