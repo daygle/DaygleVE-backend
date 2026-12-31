@@ -370,7 +370,7 @@ mod tests {
     async fn list_for_filters_by_target() {
         let s = svc();
         s.create(req("0 0 * * *", 1)).await.unwrap();
-        let mut other = req("0 0 * * *", 7);
+        let mut other = req("0 0 * * *", 1);
         other.target_id = "vm-2".to_string();
         s.create(other).await.unwrap();
         let for_one = s.list_for(ScheduleTarget::Vm, "vm-1").await.unwrap();
