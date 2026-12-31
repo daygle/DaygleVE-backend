@@ -549,18 +549,13 @@ async fn stream_lxc_console(
         }
     };
 
-    let pty = match pty_process::Pty::new() {
-        Ok(pty) => pty,
+    let (pty, pts) = match pty_process::open() {
+        Ok((pty, pts)) => (pty, pts),
         Err(e) => return send_exit(&mut writer, -1, format!("allocate pty: {e}"), false).await,
-    };
-    let pts = match pty.pts() {
-        Ok(pts) => pts,
-        Err(e) => return send_exit(&mut writer, -1, format!("open pts: {e}"), false).await,
     };
     // `-t 0` selects the first tty; the default Ctrl-a escape is left in place so
     // the operator can still detach a stuck session locally.
-    let mut command = pty_process::Command::new(exe);
-    command
+    let command = pty_process::Command::new(exe)
         .args(["-n", name, "-t", "0"])
         .env_clear()
         .env(
@@ -569,13 +564,12 @@ async fn stream_lxc_console(
         )
         .env("LC_ALL", "C")
         .env("TERM", "xterm-256color");
-    let mut child = match command.spawn(&pts) {
+    let mut child = match command.spawn(pts) {
         Ok(child) => child,
         Err(e) => {
             return send_exit(&mut writer, -1, format!("start lxc-console: {e}"), false).await
         }
     };
-    drop(pts);
 
     let (mut pty_read, pty_write) = tokio::io::split(pty);
     let stdin_task = tokio::spawn(feed_console(reader, pty_write));
