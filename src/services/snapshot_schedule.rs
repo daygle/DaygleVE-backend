@@ -7,6 +7,7 @@
 //! retention only ever removes snapshots this feature created - manual
 //! snapshots are never touched. Cron is standard 5-field, evaluated in UTC.
 
+use std::str::FromStr;
 use std::sync::Arc;
 use std::time::Duration;
 
@@ -39,8 +40,7 @@ impl SnapshotScheduleService {
     }
 
     fn parse_cron(expr: &str) -> ApiResult<Cron> {
-        Cron::new(expr)
-            .parse()
+        Cron::from_str(expr)
             .map_err(|e| AppError::validation(format!("invalid cron expression {expr:?}: {e}")))
     }
 
