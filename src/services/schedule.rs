@@ -6,6 +6,7 @@
 //! existing power path. Cron expressions are standard 5-field and evaluated in
 //! UTC.
 
+use std::str::FromStr;
 use std::sync::Arc;
 use std::time::Duration;
 
@@ -36,8 +37,7 @@ impl ScheduleService {
 
     /// Parse and validate a 5-field cron expression.
     fn parse_cron(expr: &str) -> ApiResult<Cron> {
-        Cron::new(expr)
-            .parse()
+        Cron::from_str(expr)
             .map_err(|e| AppError::validation(format!("invalid cron expression {expr:?}: {e}")))
     }
 
